@@ -1,0 +1,1452 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Simulador de Manutenção Preditiva - Dark Fantasy</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;700&family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+<style>
+  /* ============================================================
+     VARIÁVEIS CSS - DARK FANTASY COM IMAGENS REAIS
+     ============================================================ */
+  :root {
+    --bg-body: #0a0e17;
+    --bg-container: rgba(15, 20, 32, 0.82);
+    --bg-card: rgba(20, 26, 42, 0.72);
+    --bg-card-hover: rgba(30, 38, 58, 0.9);
+    --bg-header: rgba(10, 14, 23, 0.85);
+
+    --text-main: #e8eaf6;
+    --text-muted: #94a3b8;
+    --text-dim: #64748b;
+    --text-accent: #38bdf8;
+    --text-gold: #d4af37;
+    --text-fire: #fbbf24;
+
+    --border: rgba(56, 189, 248, 0.25);
+    --border-weak: rgba(56, 189, 248, 0.1);
+    --border-gold: rgba(212, 175, 55, 0.35);
+    --shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+    --shadow-inner: inset 0 0 30px rgba(0, 0, 0, 0.5);
+    --glow-blue: 0 0 20px rgba(56, 189, 248, 0.35);
+    --glow-green: 0 0 20px rgba(34, 197, 94, 0.35);
+    --glow-red: 0 0 20px rgba(239, 68, 68, 0.35);
+
+    --primary: #38bdf8;
+    --primary-hover: #0ea5e9;
+    --accent-blue: #38bdf8;
+    --accent-turquoise: #22d3ee;
+    --accent-green: #22c55e;
+    --accent-red: #ef4444;
+    --accent-orange: #f97316;
+    --accent-gold: #d4af37;
+    --accent-violet: #8b5cf6;
+    --radius: 14px;
+
+    --grad-header: linear-gradient(135deg, rgba(15, 23, 42, 0.9) 0%, rgba(30, 27, 75, 0.85) 50%, rgba(15, 23, 42, 0.9) 100%);
+    --grad-card: linear-gradient(145deg, rgba(30, 38, 58, 0.8), rgba(15, 20, 32, 0.8));
+    --grad-vignette: radial-gradient(circle at center, transparent 0%, rgba(0,0,0,0.6) 100%);
+    --grad-overlay-dark: linear-gradient(135deg, rgba(5,7,10,0.85) 0%, rgba(15,20,32,0.6) 60%, rgba(15,20,32,0.3) 100%);
+    --grad-overlay-mid: linear-gradient(135deg, rgba(5,7,10,0.7) 0%, rgba(15,20,32,0.4) 50%, rgba(5,7,10,0.7) 100%);
+  }
+
+  [data-theme="dark"] {
+    --bg-body: #05070a;
+    --bg-container: rgba(8, 10, 15, 0.95);
+    --bg-card: rgba(15, 18, 25, 0.9);
+    --text-main: #f1f5f9;
+    --border: rgba(56, 189, 248, 0.3);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg-body);
+    color: var(--text-main);
+    min-height: 100vh;
+    padding: 20px;
+    overflow-x: hidden;
+  }
+  :root {
+    --bg-body: #0a0e17;
+    --bg-gradient: radial-gradient(circle at 50% 30%, #1a1f2e 0%, #0a0e17 100%);
+    --bg-body-dark: #05070a;
+    --bg-container: rgba(15, 20, 32, 0.85);
+    --bg-card: rgba(20, 26, 42, 0.7);
+    --bg-card-hover: rgba(30, 38, 58, 0.9);
+    --bg-header: rgba(10, 14, 23, 0.9);
+    --text-main: #e8eaf6;
+    --text-muted: #94a3b8;
+    --text-dim: #64748b;
+    --text-accent: #38bdf8;
+    --text-gold: #d4af37;
+    --text-fire: #fbbf24;
+    --border: rgba(56, 189, 248, 0.25);
+    --border-weak: rgba(56, 189, 248, 0.1);
+    --border-gold: rgba(212, 175, 55, 0.35);
+    --shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+    --shadow-inner: inset 0 0 30px rgba(0, 0, 0, 0.5);
+    --glow-blue: 0 0 20px rgba(56, 189, 248, 0.35);
+    --glow-green: 0 0 20px rgba(34, 197, 94, 0.35);
+    --glow-red: 0 0 20px rgba(239, 68, 68, 0.35);
+    --primary: #38bdf8;
+    --primary-hover: #0ea5e9;
+    --accent-blue: #38bdf8;
+    --accent-turquoise: #22d3ee;
+    --accent-green: #22c55e;
+    --accent-red: #ef4444;
+    --accent-orange: #f97316;
+    --accent-gold: #d4af37;
+    --accent-violet: #8b5cf6;
+    --radius: 14px;
+    --grad-header: linear-gradient(135deg, #0f172a 0%, #1e1b4b 50%, #0f172a 100%);
+    --grad-card: linear-gradient(145deg, rgba(30, 38, 58, 0.8), rgba(15, 20, 32, 0.8));
+    --grad-vignette: radial-gradient(circle at center, transparent 0%, rgba(0,0,0,0.7) 100%);
+  }
+
+  [data-theme="dark"] {
+    --bg-body: #05070a;
+    --bg-container: rgba(8, 10, 15, 0.95);
+    --bg-card: rgba(15, 18, 25, 0.9);
+    --text-main: #f1f5f9;
+    --border: rgba(56, 189, 248, 0.3);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    font-family: 'Inter', sans-serif;
+    background: var(--bg-body);
+    background-image:
+      var(--bg-gradient),
+      var(--grad-vignette);
+    background-attachment: fixed;
+    color: var(--text-main);
+    min-height: 100vh;
+    padding: 20px;
+    overflow-x: hidden;
+    transition: background 0.4s ease;
+  }
+  /* ============================================================
+     BACKGROUND CINEMATOGRÁFICO COM IMAGENS REAIS
+     ============================================================ */
+  .cinematic-bg {
+    position: fixed;
+    top: 0; left: 0; width: 100vw; height: 100vh;
+    z-index: -1;
+    overflow: hidden;
+    pointer-events: none;
+  }
+
+  .bg-layer-main {
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background-image: url('assets/bg-castelo-sunset.jpg');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    filter: blur(2px);
+    opacity: 0.85;
+    animation: bgDrift 30s ease-in-out infinite alternate;
+  }
+
+  .bg-layer-stars {
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background-image: url('assets/bg-castelo-estrelado.jpg');
+    background-size: cover;
+    background-position: center top;
+    background-repeat: no-repeat;
+    opacity: 0.4;
+    animation: bgDrift 25s ease-in-out infinite alternate-reverse;
+  }
+
+  .bg-overlay {
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: var(--grad-overlay-dark);
+  }
+
+  .bg-embers {
+    position: absolute;
+    bottom: 0; left: 0; width: 100%; height: 300px;
+    background: linear-gradient(to top, rgba(5,7,10,0.9), transparent);
+    pointer-events: none;
+  }
+
+  .ember {
+    position: absolute;
+    width: 4px; height: 4px;
+    background: radial-gradient(circle, #fbbf24 0%, #ef4444 60%, transparent 100%);
+    border-radius: 50%;
+    animation: floatUp 4s ease-in infinite;
+    pointer-events: none;
+  }
+
+  @keyframes bgDrift {
+    0% { transform: scale(1) translate(0, 0); opacity: 0.8; }
+    100% { transform: scale(1.05) translate(20px, -10px); opacity: 0.95; }
+  }
+
+  @keyframes floatUp {
+    0% { transform: translateY(0) scale(1); opacity: 0; }
+    20% { opacity: 1; }
+    100% { transform: translateY(-150px) scale(0); opacity: 0; }
+  }
+
+  /* ============================================================
+     CONTAINER PRINCIPAL
+     ============================================================ */
+  .container {
+    max-width: 1200px;
+    margin: 0 auto;
+    background: var(--bg-container);
+    backdrop-filter: blur(14px);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow), var(--shadow-inner);
+    overflow: hidden;
+    position: relative;
+    isolation: isolate;
+    transition: all 0.4s ease;
+  }
+  /* ============================================================
+     CABEÇALHO CINEMATOGRÁFICO COM IMAGEM
+     ============================================================ */
+  header {
+    background: var(--grad-header);
+    color: var(--text-main);
+    padding: 50px 60px 40px;
+    text-align: center;
+    position: relative;
+    border-bottom: 1px solid var(--border-weak);
+    overflow: hidden;
+  }
+
+  header .header-bg {
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background-image: url('assets/bg-castelo-estrelado.jpg');
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    opacity: 0.35;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  header .header-overlay {
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: linear-gradient(135deg, rgba(5,7,10,0.9) 0%, rgba(30,27,75,0.7) 50%, rgba(5,7,10,0.9) 100%);
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  header .header-content {
+    position: relative;
+    z-index: 2;
+  }
+
+  header::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background:
+      linear-gradient(90deg, transparent 0%, rgba(56, 189, 248, 0.08) 50%, transparent 100%);
+    pointer-events: none;
+  }
+
+  .header-controls {
+    position: absolute;
+    top: 25px;
+    right: 30px;
+    display: flex;
+    gap: 12px;
+    z-index: 10;
+  }
+
+  .btn-theme {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    border: 1px solid var(--border-gold);
+    background: rgba(15, 20, 32, 0.7);
+    color: var(--text-gold);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.3rem;
+    backdrop-filter: blur(8px);
+    transition: all 0.3s ease;
+    box-shadow: 0 0 15px rgba(212, 175, 55, 0.2);
+  }
+
+  .btn-theme:hover {
+    background: rgba(212, 175, 55, 0.15);
+    border-color: var(--accent-gold);
+    transform: translateY(-2px) scale(1.05);
+    box-shadow: 0 0 25px rgba(212, 175, 55, 0.4);
+  }
+
+  header h1 {
+    font-family: 'Cinzel', serif;
+    font-size: 2.2rem;
+    font-weight: 700;
+    margin-bottom: 8px;
+    letter-spacing: 2px;
+    color: var(--text-main);
+    text-shadow: 0 0 20px rgba(56, 189, 248, 0.4);
+    position: relative;
+  }
+
+  header h1::after {
+    content: '';
+    position: absolute;
+    bottom: -8px; left: 50%;
+    transform: translateX(-50%);
+    width: 60px; height: 2px;
+    background: linear-gradient(90deg, transparent, var(--accent-gold), transparent);
+  }
+
+  header .sub {
+    font-size: 1rem;
+    color: var(--text-muted);
+    display: block;
+    margin-bottom: 14px;
+    letter-spacing: 1px;
+  }
+
+  header .model-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    margin-top: 12px;
+    padding: 10px 20px;
+    background: rgba(15, 20, 32, 0.6);
+    border: 1px solid var(--border);
+    border-radius: 30px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    color: var(--text-accent);
+    backdrop-filter: blur(6px);
+    box-shadow: var(--glow-blue);
+  }
+
+  /* ============================================================
+     SEÇÕES SECUNDÁRIAS COM IMAGENS
+     ============================================================ */
+  .secao-imagem {
+    position: relative;
+    margin: 50px 0;
+    padding: 60px 50px;
+    border-radius: var(--radius);
+    overflow: hidden;
+    border: 1px solid var(--border-weak);
+    backdrop-filter: blur(8px);
+  }
+
+  .secao-imagem-bg {
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    opacity: 0.35;
+    pointer-events: none;
+  }
+
+  .secao-imagem-overlay {
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: var(--grad-overlay-mid);
+    pointer-events: none;
+  }
+
+  .secao-imagem-conteudo {
+    position: relative;
+    z-index: 2;
+    max-width: 800px;
+    margin: 0 auto;
+    text-align: center;
+  }
+
+  .secao-cavaleiro .secao-imagem-bg {
+    background-image: url('assets/bg-castelo-sunset.jpg');
+    background-position: center;
+  }
+
+  .secao-aurora .secao-imagem-bg {
+    background-image: url('assets/bg-castelo-estrelado.jpg');
+    background-position: center top;
+  }
+
+  .secao-penhasco .secao-imagem-bg {
+    background-image: url('assets/bg-castelo-neblina.jpg');
+    background-position: center;
+  }
+
+  .secao-titulo {
+    font-family: 'Cinzel', serif;
+    font-size: 1.8rem;
+    color: var(--text-gold);
+    margin-bottom: 16px;
+    text-shadow: 0 0 20px rgba(212, 175, 55, 0.4);
+  }
+
+  .secao-texto {
+    color: var(--text-muted);
+    font-size: 1rem;
+    line-height: 1.6;
+    max-width: 600px;
+    margin: 0 auto;
+  }
+
+  .indicadores {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 16px;
+    padding: 24px 50px;
+    background: var(--bg-card);
+    border-bottom: 1px solid var(--border-weak);
+  }
+.indicador {
+  background: rgba(10, 14, 23, 0.4);
+  border: 1px solid var(--border-weak);
+  border-radius: 12px;
+  padding: 20px;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+  transition: all 0.3s ease;
+  backdrop-filter: blur(6px);
+}
+.indicador::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; width: 100%; height: 2px;
+  background: linear-gradient(90deg, transparent, var(--accent-blue), transparent);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+.indicador:hover {
+  background: var(--bg-card-hover);
+  border-color: var(--border);
+  transform: translateY(-4px);
+  box-shadow: 0 12px 40px rgba(0,0,0,0.4);
+}
+.indicador:hover::before { opacity: 1; }
+.indicador .valor {
+  font-family: 'Cinzel', serif;
+  font-size: 1.9rem;
+  font-weight: 700;
+  color: var(--text-accent);
+  margin-bottom: 6px;
+  text-shadow: var(--glow-blue);
+}
+.indicador .rotulo {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 1.2px;
+  font-weight: 600;
+}
+.indicador .sinal-ok { color: var(--accent-green); text-shadow: var(--glow-green); }
+.indicador .sinal-alerta { color: var(--accent-red); text-shadow: var(--glow-red); }
+
+.content {
+  padding: 30px 50px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 30px;
+}
+
+@media (max-width: 1000px) { .content { grid-template-columns: 1fr; } }
+
+  /* ============================================================
+     CARDS COM IMAGEM DE FUNDO
+     ============================================================ */
+  .card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-weak);
+    border-radius: var(--radius);
+    padding: 28px;
+    backdrop-filter: blur(12px);
+    position: relative;
+    overflow: hidden;
+    transition: all 0.4s ease;
+    box-shadow: var(--shadow);
+  }
+
+  .card-bg {
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background-size: cover;
+    background-position: center;
+    background-repeat: no-repeat;
+    opacity: 0.25;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .card-bg-simulador {
+    background-image: url('assets/bg-castelo-neblina.jpg');
+  }
+
+  .card-bg-grafico {
+    background-image: url('assets/bg-castelo-estrelado.jpg');
+  }
+
+  .card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0; height: 1px;
+    background: linear-gradient(90deg, transparent, var(--border-gold), transparent);
+    opacity: 0.6;
+    z-index: 1;
+  }
+
+  .card-overlay {
+    position: absolute;
+    top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(10, 14, 23, 0.4);
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  .card-content {
+    position: relative;
+    z-index: 3;
+  }
+
+  .card:hover {
+    border-color: var(--border);
+    transform: translateY(-2px);
+    box-shadow: 0 25px 70px rgba(0,0,0,0.5);
+  }
+
+  .card h2 {
+    font-family: 'Cinzel', serif;
+    color: var(--text-main);
+    margin-bottom: 22px;
+    font-size: 1.35rem;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    letter-spacing: 1px;
+  }
+
+  .card h2 .icone {
+    font-size: 1.5rem;
+    filter: drop-shadow(0 0 8px rgba(56,189,248,0.4));
+  }
+
+.temp-control { margin-bottom: 26px; }
+
+.temp-control label {
+  display: block;
+  font-weight: 600;
+  margin-bottom: 12px;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  letter-spacing: 0.5px;
+}
+
+.temp-row {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-bottom: 10px;
+}
+
+input[type="range"] {
+  flex: 1;
+  height: 8px;
+  border-radius: 4px;
+  background: rgba(30, 41, 59, 0.6);
+  outline: none;
+  -webkit-appearance: none;
+  border: 1px solid var(--border-weak);
+  accent-color: var(--accent-blue);
+}
+
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--accent-turquoise), var(--accent-blue));
+  cursor: pointer;
+  box-shadow: 0 0 15px rgba(56, 189, 248, 0.5);
+  border: 2px solid rgba(255,255,255,0.3);
+  transition: transform 0.1s ease;
+}
+
+input[type="range"]::-webkit-slider-thumb:active {
+  transform: scale(1.2);
+  box-shadow: 0 0 25px rgba(56, 189, 248, 0.8);
+}
+
+input[type="number"] {
+  width: 80px;
+  padding: 10px 14px;
+  font-size: 1rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  text-align: center;
+  font-weight: 700;
+  background: rgba(10, 14, 23, 0.6);
+  color: var(--text-main);
+  font-family: 'Inter', sans-serif;
+}
+input[type="number"]:focus {
+  outline: none;
+  border-color: var(--accent-blue);
+  box-shadow: 0 0 15px rgba(56, 189, 248, 0.3);
+}
+.btn-restaurar {
+  margin-top: 10px;
+  padding: 10px 20px;
+  background: transparent;
+  border: 1px solid var(--border-weak);
+  color: var(--text-muted);
+  border-radius: 8px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  backdrop-filter: blur(4px);
+}
+.btn-restaurar:hover {
+  border-color: var(--accent-blue);
+  color: var(--accent-blue);
+  box-shadow: 0 0 15px rgba(56, 189, 248, 0.2);
+  background: rgba(56, 189, 248, 0.05);
+}
+
+.resultados {
+  background: rgba(10, 14, 23, 0.5);
+  border-radius: 12px;
+  padding: 22px;
+  border: 1px solid var(--border-weak);
+  margin-top: 12px;
+  backdrop-filter: blur(8px);
+}
+.result-item {
+  display: flex;
+  justify-content: space-between;
+  padding: 14px 0;
+  border-bottom: 1px solid var(--border-weak);
+  font-size: 1.05rem;
+  align-items: center;
+}
+.result-item:last-child { border-bottom: none; }
+.result-label { color: var(--text-muted); font-weight: 500; font-size: 0.9rem; }
+.result-value {
+  font-family: 'Cinzel', serif;
+  font-weight: 700;
+  color: var(--text-main);
+  font-size: 1.1rem;
+  text-shadow: var(--glow-blue);
+}
+
+.status-box {
+  margin-top: 22px;
+  padding: 20px;
+  border-radius: 10px;
+  text-align: center;
+  font-size: 1.15rem;
+  font-weight: 700;
+  border: 1px solid;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  position: relative;
+  overflow: hidden;
+}
+.status-normal {
+  background: rgba(34, 197, 94, 0.1);
+  color: var(--accent-green);
+  border-color: rgba(34, 197, 94, 0.4);
+  box-shadow: var(--glow-green);
+}
+.status-alerta {
+  background: rgba(239, 68, 68, 0.12);
+  color: var(--accent-red);
+  border-color: rgba(239, 68, 68, 0.5);
+  box-shadow: var(--glow-red);
+  animation: pulseAlert 2.5s infinite;
+}
+@keyframes pulseAlert {
+  0%, 100% { opacity: 1; box-shadow: var(--glow-red); }
+  50% { opacity: 0.9; box-shadow: 0 0 30px rgba(239, 68, 68, 0.6); }
+}
+
+.grafico-container { background: var(--bg-card); border: 1px solid var(--border-weak); }
+canvas {
+  background: rgba(10, 14, 23, 0.6);
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  display: block;
+  max-width: 100%;
+  height: auto;
+  box-shadow: inset 0 0 20px rgba(0,0,0,0.4);
+}
+.legenda {
+  margin-top: 18px;
+  font-size: 0.8rem;
+  display: flex;
+  gap: 22px;
+  flex-wrap: wrap;
+  justify-content: center;
+  color: var(--text-muted);
+}
+.legenda-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.legenda-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  display: inline-block;
+  box-shadow: 0 0 8px currentColor;
+}
+.dot-curve { background: var(--accent-turquoise); }
+.dot-data { background: var(--accent-red); border: 2px solid rgba(10,14,23,0.8); }
+.dot-selected { background: var(--accent-gold); border: 2px solid #b45309; }
+
+.dados-tabela {
+  margin-top: 30px;
+  width: 100%;
+  border-collapse: collapse;
+  background: rgba(10, 14, 23, 0.5);
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid var(--border-weak);
+  backdrop-filter: blur(6px);
+}
+.dados-tabela th {
+  background: rgba(30, 38, 58, 0.6);
+  color: var(--text-main);
+  padding: 14px 12px;
+  text-align: left;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  border-bottom: 1px solid var(--border-weak);
+  font-family: 'Cinzel', serif;
+}
+.dados-tabela td {
+  padding: 12px;
+  border-bottom: 1px solid var(--border-weak);
+  font-size: 0.9rem;
+  color: var(--text-main);
+}
+.dados-tabela tr:last-child td { border-bottom: none; }
+.dados-tabela tr:nth-child(even) { background: rgba(30, 41, 59, 0.3); }
+.dados-tabela tr:hover { background: rgba(56, 189, 248, 0.08); }
+.falhou-1 { color: var(--accent-red); font-weight: 700; }
+.falhou-0 { color: var(--accent-green); font-weight: 600; }
+.pred-ok { color: var(--accent-green); }
+.pred-alerta { color: var(--accent-red); }
+
+.modelo-info {
+  margin-top: 26px;
+  background: rgba(30, 38, 58, 0.5);
+  padding: 20px;
+  border-radius: 10px;
+  border: 1px solid var(--border-weak);
+  border-left: 3px solid var(--accent-blue);
+  font-size: 0.82rem;
+  backdrop-filter: blur(6px);
+}
+.modelo-info strong { color: var(--text-main); font-family: 'Cinzel', serif; }
+.modelo-info .linha { margin: 7px 0; display: flex; justify-content: space-between; flex-wrap: wrap; gap: 14px; }
+.modelo-info .chave { color: var(--text-muted); font-size: 0.75rem; }
+.modelo-info .valor {
+  font-weight: 600;
+  color: var(--text-accent);
+  font-family: 'Inter', monospace;
+  font-size: 0.82rem;
+  text-shadow: var(--glow-blue);
+}
+.formula {
+  font-family: 'Inter', monospace;
+  background: rgba(10, 14, 23, 0.6);
+  padding: 4px 8px;
+  border-radius: 5px;
+  border: 1px solid var(--border);
+  display: inline-block;
+  margin: 2px 0;
+  font-size: 0.82rem;
+  color: var(--text-main);
+}
+.aviso-educativo {
+  margin-top: 28px;
+  font-size: 0.75rem;
+  color: var(--text-dim);
+  border-top: 1px solid var(--border-weak);
+  padding-top: 18px;
+  font-style: italic;
+  text-align: center;
+  max-width: 800px;
+  margin-left: auto;
+  margin-right: auto;
+}
+.creditos {
+  text-align: center;
+  margin-top: 30px;
+  color: var(--text-dim);
+  font-size: 0.75rem;
+  border-top: 1px solid var(--border-weak);
+  padding-top: 22px;
+  letter-spacing: 0.5px;
+}
+.tooltip { cursor: help; border-bottom: 1px dotted var(--text-muted); }
+
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.card, .indicador {
+  animation: fadeInUp 0.6s ease-out both;
+}
+
+.card:nth-child(1) { animation-delay: 0.1s; }
+.card:nth-child(2) { animation-delay: 0.2s; }
+.indicador:nth-child(1) { animation-delay: 0.05s; }
+.indicador:nth-child(2) { animation-delay: 0.1s; }
+.indicador:nth-child(3) { animation-delay: 0.15s; }
+.indicador:nth-child(4) { animation-delay: 0.2s; }
+.indicador:nth-child(5) { animation-delay: 0.25s; }
+
+@media (prefers-reduced-motion: reduce) {
+  .nebula, .stars, .ember { animation: none; }
+  .status-alerta { animation: none; }
+  .card, .indicador { animation: none; }
+  * { transition: none !important; }
+}
+</style>
+</head>
+<body>
+<div class="cinematic-bg">
+  <div class="bg-layer-main"></div>
+  <div class="bg-layer-stars"></div>
+  <div class="bg-overlay"></div>
+  <div class="bg-embers">
+    <div class="ember" style="left:10%; animation-delay:0s;"></div>
+    <div class="ember" style="left:30%; animation-delay:1s;"></div>
+    <div class="ember" style="left:50%; animation-delay:2s;"></div>
+    <div class="ember" style="left:70%; animation-delay:0.5s;"></div>
+    <div class="ember" style="left:90%; animation-delay:1.5s;"></div>
+    <div class="ember" style="left:20%; animation-delay:2.5s;"></div>
+    <div class="ember" style="left:60%; animation-delay:3s;"></div>
+    <div class="ember" style="left:80%; animation-delay:0.8s;"></div>
+  </div>
+</div>
+
+<div class="container">
+  <header>
+    <div class="header-bg"></div>
+    <div class="header-overlay"></div>
+    <div class="header-content">
+      <div class="header-controls">
+        <button class="btn-theme" id="btnTemaClaro" title="Tema Claro" aria-label="Tema Claro">☀️</button>
+        <button class="btn-theme" id="btnTemaEscuro" title="Tema Escuro" aria-label="Tema Escuro">🌙</button>
+      </div>
+      <h1>⚔️ Simulador de Manutenção Preditiva</h1>
+      <span class="sub">Análise de Falhas em Motores Elétricos</span>
+      <span class="model-tag">REGRESSÃO LOGÍSTICA • MODELO TREINADO • SIGMOIDE P(y=1&#124;x)</span>
+    </div>
+  </header>
+
+  <div class="indicadores">
+    <div class="indicador">
+      <div class="valor" id="indTotal">12</div>
+      <div class="rotulo">Motores Analisados</div>
+    </div>
+    <div class="indicador">
+      <div class="valor sinal-ok" id="indSemFalha">7</div>
+      <div class="rotulo">Sem Falha (0)</div>
+    </div>
+    <div class="indicador">
+      <div class="valor sinal-alerta" id="indComFalha">5</div>
+      <div class="rotulo">Com Falha (1)</div>
+    </div>
+    <div class="indicador">
+      <div class="valor" id="indTemp">75 °C</div>
+      <div class="rotulo">Temperatura Selecionada</div>
+    </div>
+    <div class="indicador">
+      <div class="valor" id="indProb">0.00 %</div>
+      <div class="rotulo">Probabilidade de Falha</div>
+    </div>
+  </div>
+
+  <div class="content">
+    <div class="card simulador">
+      <div class="card-bg card-bg-simulador"></div>
+      <div class="card-overlay"></div>
+      <div class="card-content">
+        <h2><span class="icone">🎛️</span>Simulador de Temperatura</h2>
+        <div class="temp-control">
+          <label for="tempInput">Temperatura do motor (°C): <span id="tempDisplay">75</span> °C</label>
+          <div class="temp-row">
+            <input type="range" id="tempSlider" min="40" max="120" value="75">
+            <input type="number" id="tempInput" min="40" max="120" value="75">
+          </div>
+          <p style="font-size:0.75rem; color:var(--text-dim); margin-top:8px;">Arraste o runa de controle ou insira a temperatura para simular.</p>
+          <button class="btn-restaurar" id="btnRestaurar">Restaurar (75 °C)</button>
+        </div>
+        <div class="resultados">
+          <div class="result-item">
+            <span class="result-label">Valor de z (a·x + b)</span>
+            <span class="result-value" id="valorZ">0.0000</span>
+          </div>
+          <div class="result-item">
+            <span class="result-label">Probabilidade de falha</span>
+            <span class="result-value" id="probabilidade">0.00 %</span>
+          </div>
+          <div class="result-item">
+            <span class="result-label">Limite de decisão</span>
+            <span class="result-value">50 %</span>
+          </div>
+          <div class="status-box status-normal" id="statusBox">
+            <span>●</span> Operação Normal
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card grafico-container">
+      <div class="card-bg card-bg-grafico"></div>
+      <div class="card-overlay"></div>
+      <div class="card-content">
+        <h2><span class="icone">📈</span>Curva Sigmoide e Pontos Reais</h2>
+        <canvas id="chartCanvas" width="800" height="400"></canvas>
+        <div class="legenda">
+          <div class="legenda-item"><div class="legenda-dot dot-curve"></div> Curva de probabilidade</div>
+          <div class="legenda-item"><div class="legenda-dot dot-data"></div> Dados reais da fábrica</div>
+          <div class="legenda-item"><div class="legenda-dot dot-selected"></div> Temperatura selecionada</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Seção Secundária: Cavaleiro e Fogueira -->
+  <div class="secao-imagem secao-cavaleiro">
+    <div class="secao-imagem-bg"></div>
+    <div class="secao-imagem-overlay"></div>
+    <div class="secao-imagem-conteudo">
+      <h2 class="secao-titulo">🔥 O Guarda da Fogueira</h2>
+      <p class="secao-texto">
+        Na torre de vigia, o cavaleiro mantém a fogueira acesa como sinal de alerta. 
+        Assim como a chama que nunca se apaga, nossa vigilância sobre os motores 
+        elétricos nunca cessa. Cada leitura de temperatura é uma runa que revela 
+        o destino da máquina.
+      </p>
+    </div>
+  </div>
+
+  <!-- Seção Secundária: Castelo e Aurora Boreal -->
+  <div class="secao-imagem secao-aurora">
+    <div class="secao-imagem-bg"></div>
+    <div class="secao-imagem-overlay"></div>
+    <div class="secao-imagem-conteudo">
+      <h2 class="secao-titulo">🏰 O Castelo dos Sinais</h2>
+      <p class="secao-texto">
+        Sob as luzes dançantes da aurora boreal, o castelo antigo se ergue como 
+        sentinela contra as trevas. Seus faróis iluminam a noite, assim como 
+        nosso modelo de regressão logística ilumina o caminho da manutenção 
+        preditiva.
+      </p>
+    </div>
+  </div>
+
+  <!-- Seção Secundária: Paisagem Medieval -->
+  <div class="secao-imagem secao-penhasco">
+    <div class="secao-imagem-bg"></div>
+    <div class="secao-imagem-overlay"></div>
+    <div class="secao-imagem-conteudo">
+      <h2 class="secao-titulo">🌲 A Floresta Sombria</h2>
+      <p class="secao-texto">
+        Entre árvores antigas e névoas que pairam sobre o vale, o caminho 
+        leva ao conhecimento. Os dados dos doze motores são como pedras 
+        marcando a trilha — cada temperatura, cada falha registrada, nos 
+        guia verso um futuro de manutenção inteligente.
+      </p>
+    </div>
+  </div>
+
+  <div style="padding: 0 40px 30px 40px;">
+    <table class="dados-tabela">
+      <thead>
+        <tr>
+          <th>Motor</th>
+          <th>Temperatura (°C)</th>
+          <th>Falhou Observado</th>
+          <th>Prob. Modelo</th>
+          <th>Classificação</th>
+        </tr>
+      </thead>
+      <tbody id="tabelaDados"></tbody>
+    </table>
+
+    <div class="modelo-info">
+      <strong>Informações do Modelo de Regressão Logística</strong>
+      <div class="linha">
+        <span><span class="chave">Equação:</span> <span class="valor">z = <span id="coefA">0</span> · x + <span id="coefB">0</span></span></span>
+        <span><span class="chave">Método:</span> <span class="valor">Gradiente Descendente</span></span>
+      </div>
+      <div class="linha">
+        <span><span class="chave">Sigmoide:</span> <span class="valor">P = 1 / (1 + e<sup>-z</sup>)</span></span>
+        <span><span class="chave">Registros:</span> <span class="valor" id="infoRegistros">0</span></span>
+      </div>
+      <div class="linha">
+        <span><span class="chave">Log Loss:</span> <span class="valor" id="infoLogLoss">0.0000</span></span>
+        <span><span class="chave">Iterações:</span> <span class="valor" id="infoIteracoes">0</span></span>
+      </div>
+      <div class="linha">
+        <span><span class="chave">Convergência:</span> <span class="valor" id="infoConvergencia">--</span></span>
+        <span><span class="chave">Corte:</span> <span class="valor">P ≥ 50%</span></span>
+      </div>
+      <div class="linha" style="justify-content: flex-start;">
+        <span style="font-size:0.75rem; color:var(--text-muted);">x = temperatura (°C) na escala original</span>
+      </div>
+    </div>
+
+    <div class="aviso-educativo">
+      ⚠️ Aviso educacional: Este sistema é uma demonstração baseada em apenas 12 amostras e uma única variável (temperatura). Não constitui garantia de falha nem validação para uso industrial real. Uma aplicação produtiva exigiria mais dados, validação independente e outras variáveis operacionais.
+    </div>
+  </div>
+
+  <div class="creditos">
+    Desenvolvido para Atividade Prática – Regressão Logística com IA &bull; Código aberto, estático e offline
+  </div>
+</div>
+<script>
+// ============================================================
+// CONFIGURAÇÃO DE TEMA (CLARO / ESCURO)
+// ============================================================
+const temaClaroBtn = document.getElementById('btnTemaClaro');
+const temaEscuroBtn = document.getElementById('btnTemaEscuro');
+const htmlEl = document.documentElement;
+
+function aplicarTema(tema) {
+  if (tema === 'dark') {
+    htmlEl.setAttribute('data-theme', 'dark');
+    temaClaroBtn.style.display = 'inline-flex';
+    temaEscuroBtn.style.display = 'none';
+    localStorage.setItem('tema', 'dark');
+  } else {
+    htmlEl.removeAttribute('data-theme');
+    temaClaroBtn.style.display = 'none';
+    temaEscuroBtn.style.display = 'inline-flex';
+    localStorage.setItem('tema', 'light');
+  }
+}
+
+const temaSalvo = localStorage.getItem('tema');
+if (temaSalvo === 'dark') {
+  aplicarTema('dark');
+} else {
+  aplicarTema('light');
+}
+
+temaClaroBtn.addEventListener('click', () => aplicarTema('light'));
+temaEscuroBtn.addEventListener('click', () => aplicarTema('dark'));
+
+// ============================================================
+// DADOS DA FÁBRICA (12 registros – não alterar)
+// ============================================================
+const DADOS = [
+  { motor: 'M01', temp: 45, falhou: 0 },
+  { motor: 'M02', temp: 52, falhou: 0 },
+  { motor: 'M03', temp: 60, falhou: 0 },
+  { motor: 'M04', temp: 68, falhou: 0 },
+  { motor: 'M05', temp: 74, falhou: 0 },
+  { motor: 'M06', temp: 78, falhou: 1 },
+  { motor: 'M07', temp: 82, falhou: 0 },
+  { motor: 'M08', temp: 85, falhou: 1 },
+  { motor: 'M09', temp: 92, falhou: 1 },
+  { motor: 'M10', temp: 98, falhou: 1 },
+  { motor: 'M11', temp: 105, falhou: 1 },
+  { motor: 'M12', temp: 112, falhou: 1 }
+];
+
+// ============================================================
+// REGRESSÃO LOGÍSTICA COM PADRONIZAÇÃO NUMÉRICA (z-score)
+// ============================================================
+let modelo = {
+  a: 0,
+  b: 0,
+  media: 0,
+  desvio: 1,
+  aOriginal: 0,
+  bOriginal: 0,
+  logLoss: 0,
+  iteracoes: 0,
+  convergiu: false
+};
+
+function sigmoid(z) {
+  if (z >= 0) return 1 / (1 + Math.exp(-z));
+  const ez = Math.exp(z);
+  return ez / (1 + ez);
+}
+
+function calcularLogLoss(a, b, pontos) {
+  let loss = 0;
+  const n = pontos.length;
+  for (const p of pontos) {
+    const z = a * p.tempPad + b;
+    const pred = sigmoid(z);
+    const pSafe = Math.max(Math.min(pred, 1 - 1e-15), 1e-15);
+    loss += -(p.falhou * Math.log(pSafe) + (1 - p.falhou) * Math.log(1 - pSafe));
+  }
+  return loss / n;
+}
+
+function treinarModelo(pontos, taxaAprendizagem = 0.1, iteracoesMax = 50000, tolerancia = 1e-7) {
+  const temps = pontos.map(p => p.temp);
+  const n = pontos.length;
+  const media = temps.reduce((s, v) => s + v, 0) / n;
+  const variancia = temps.reduce((s, v) => s + Math.pow(v - media, 2), 0) / n;
+  const desvio = Math.sqrt(variancia) || 1;
+
+  const ptsPad = pontos.map(p => ({
+    tempPad: (p.temp - media) / desvio,
+    falhou: p.falhou
+  }));
+
+  let a = 0, b = 0;
+  let perdaAnterior = Infinity;
+  let convergiu = false;
+  let iter = 0;
+
+  for (let i = 0; i < iteracoesMax; i++) {
+    iter = i + 1;
+    let gradA = 0, gradB = 0;
+
+    for (const p of ptsPad) {
+      const z = a * p.tempPad + b;
+      const pred = sigmoid(z);
+      const erro = pred - p.falhou;
+      gradA += erro * p.tempPad;
+      gradB += erro;
+    }
+
+    a -= taxaAprendizagem * gradA / n;
+    b -= taxaAprendizagem * gradB / n;
+
+    const perdaAtual = calcularLogLoss(a, b, ptsPad);
+    if (Math.abs(perdaAnterior - perdaAtual) < tolerancia) {
+      convergiu = true;
+      break;
+    }
+    perdaAnterior = perdaAtual;
+  }
+
+  const perdaFinal = calcularLogLoss(a, b, ptsPad);
+
+  const aOriginal = a / desvio;
+  const bOriginal = b - a * media / desvio;
+
+  return {
+    a, b, media, desvio,
+    aOriginal, bOriginal,
+    logLoss: perdaFinal,
+    iteracoes: iter,
+    convergiu
+  };
+}
+
+modelo = treinarModelo(DADOS);
+
+// ============================================================
+// FUNÇÕES DE CÁLCULO
+// ============================================================
+function calcularSigmoide(z) {
+  return sigmoid(z);
+}
+
+function calcularProbabilidade(temp) {
+  const z = modelo.aOriginal * temp + modelo.bOriginal;
+  return { z, p: sigmoid(z) };
+}
+
+function calcularLogLossAtual() {
+  return modelo.logLoss;
+}
+// ============================================================
+// FUNÇÕES DE ATUALIZAÇÃO DA INTERFACE
+// ============================================================
+function carregarDados() {
+  atualizarIndicadores();
+  atualizarTabela();
+  atualizarInfoModelo();
+}
+
+function atualizarIndicadores() {
+  const semFalha = DADOS.filter(d => d.falhou === 0).length;
+  const comFalha = DADOS.filter(d => d.falhou === 1).length;
+  document.getElementById('indTotal').textContent = DADOS.length;
+  document.getElementById('indSemFalha').textContent = semFalha;
+  document.getElementById('indComFalha').textContent = comFalha;
+}
+
+function atualizarInfoModelo() {
+  document.getElementById('coefA').textContent = modelo.aOriginal.toFixed(6);
+  document.getElementById('coefB').textContent = modelo.bOriginal.toFixed(6);
+  document.getElementById('infoRegistros').textContent = DADOS.length;
+  document.getElementById('infoLogLoss').textContent = modelo.logLoss.toFixed(6);
+  document.getElementById('infoIteracoes').textContent = modelo.iteracoes;
+  document.getElementById('infoConvergencia').textContent = modelo.convergiu ? 'Sim' : 'Não (max iterações)';
+}
+
+function atualizarTabela() {
+  const tbody = document.getElementById('tabelaDados');
+  tbody.innerHTML = '';
+  DADOS.forEach(d => {
+    const { p } = calcularProbabilidade(d.temp);
+    const pred = p >= 0.5 ? 1 : 0;
+    const acerto = pred === d.falhou;
+    const pct = (p * 100).toFixed(1);
+    const tr = document.createElement('tr');
+    tr.innerHTML =
+      '<td><strong>' + d.motor + '</strong></td>' +
+      '<td>' + d.temp + ' °C</td>' +
+      '<td class="' + (d.falhou ? 'falhou-1' : 'falhou-0') + '">' + d.falhou + '</td>' +
+      '<td>' + pct + ' %</td>' +
+      '<td class="' + (pred === 1 ? 'pred-alerta' : 'pred-ok') + '">' +
+      (pred === 1 ? 'Alerta' : 'Normal') +
+      (acerto ? ' <span style="opacity:0.6;">✓</span>' : ' <span style="opacity:0.6;">✗</span>') +
+      '</td>';
+    tbody.appendChild(tr);
+  });
+}
+// ============================================================
+// GRÁFICO HTML5 CANVAS
+// ============================================================
+const canvas = document.getElementById('chartCanvas');
+const ctx = canvas.getContext('2d');
+const MARGEM = 60;
+const X_MIN = 40;
+const X_MAX = 120;
+const Y_MIN = 0;
+const Y_MAX = 1;
+
+function mapearX(x) {
+  return MARGEM + (x - X_MIN) / (X_MAX - X_MIN) * (canvas.width - 2 * MARGEM);
+}
+
+function mapearY(y) {
+  return canvas.height - MARGEM - (y - Y_MIN) / (Y_MAX - Y_MIN) * (canvas.height - 2 * MARGEM);
+}
+
+function limparCanvas() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+}
+
+function getCssVar(name) {
+  return getComputedStyle(document.documentElement).getPropertyValue(name).trim() || '#000';
+}
+
+function desenharEixos() {
+  ctx.strokeStyle = getCssVar('--border');
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  ctx.moveTo(MARGEM, canvas.height - MARGEM);
+  ctx.lineTo(canvas.width - MARGEM, canvas.height - MARGEM);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(MARGEM, MARGEM);
+  ctx.lineTo(MARGEM, canvas.height - MARGEM);
+  ctx.stroke();
+  ctx.fillStyle = getCssVar('--text-muted');
+  ctx.font = '12px sans-serif';
+  [40, 50, 60, 70, 80, 90, 100, 110, 120].forEach(tick => {
+    const px = mapearX(tick);
+    ctx.beginPath();
+    ctx.moveTo(px, canvas.height - MARGEM);
+    ctx.lineTo(px, canvas.height - MARGEM + 5);
+    ctx.stroke();
+    ctx.fillText(tick + '°C', px - 16, canvas.height - MARGEM + 22);
+  });
+  [0, 0.2, 0.4, 0.6, 0.8, 1.0].forEach(tick => {
+    const py = mapearY(tick);
+    ctx.beginPath();
+    ctx.moveTo(MARGEM - 5, py);
+    ctx.lineTo(MARGEM, py);
+    ctx.stroke();
+    ctx.fillText((tick * 100).toFixed(0) + '%', 4, py + 4);
+  });
+  ctx.save();
+  ctx.translate(16, canvas.height / 2);
+  ctx.rotate(-Math.PI / 2);
+  ctx.fillText('Probabilidade de falha', 0, 0);
+  ctx.restore();
+  ctx.fillText('Temperatura (°C)', canvas.width / 2 - 35, canvas.height - 8);
+}
+
+function desenharLinhaReferencia() {
+  const yCorte = mapearY(0.5);
+  ctx.strokeStyle = getCssVar('--accent-red');
+  ctx.lineWidth = 1.5;
+  ctx.setLineDash([6, 4]);
+  ctx.beginPath();
+  ctx.moveTo(MARGEM, yCorte);
+  ctx.lineTo(canvas.width - MARGEM, yCorte);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle = getCssVar('--accent-red');
+  ctx.font = '12px sans-serif';
+  ctx.fillText('Corte 50%', MARGEM + 10, yCorte - 8);
+}
+
+function desenharCurvaSigmoide() {
+  ctx.strokeStyle = getCssVar('--accent-blue');
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  const passos = 300;
+  for (let i = 0; i <= passos; i++) {
+    const temp = X_MIN + (X_MAX - X_MIN) * (i / passos);
+    const { p } = calcularProbabilidade(temp);
+    const px = mapearX(temp);
+    const py = mapearY(p);
+    if (i === 0) ctx.moveTo(px, py);
+    else ctx.lineTo(px, py);
+  }
+  ctx.stroke();
+}
+
+function desenharPontosReais() {
+  DADOS.forEach(d => {
+    const px = mapearX(d.temp);
+    const py = mapearY(d.falhou);
+    ctx.beginPath();
+    ctx.arc(px, py, 5, 0, Math.PI * 2);
+    ctx.fillStyle = getCssVar('--accent-red');
+    ctx.fill();
+    ctx.strokeStyle = getCssVar('--bg-container');
+    ctx.lineWidth = 2;
+    ctx.stroke();
+  });
+}
+
+function desenharPontoSelecionado(temp, p) {
+  const px = mapearX(temp);
+  const py = mapearY(p);
+  ctx.beginPath();
+  ctx.arc(px, py, 11, 0, Math.PI * 2);
+  ctx.fillStyle = 'rgba(243, 156, 18, 0.25)';
+  ctx.fill();
+  ctx.beginPath();
+  ctx.arc(px, py, 7, 0, Math.PI * 2);
+  ctx.fillStyle = getCssVar('--accent-orange');
+  ctx.fill();
+  ctx.strokeStyle = '#d35400';
+  ctx.lineWidth = 2.5;
+  ctx.stroke();
+  ctx.strokeStyle = getCssVar('--accent-orange');
+  ctx.lineWidth = 1.5;
+  ctx.setLineDash([4, 4]);
+  ctx.beginPath();
+  ctx.moveTo(px, py);
+  ctx.lineTo(px, canvas.height - MARGEM);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.fillStyle = '#d35400';
+  ctx.font = 'bold 12px sans-serif';
+  ctx.fillText(temp + '°C', px - 18, canvas.height - MARGEM + 34);
+}
+
+function atualizarGrafico(tempSelecionado) {
+  limparCanvas();
+  desenharEixos();
+  desenharLinhaReferencia();
+  desenharCurvaSigmoide();
+  desenharPontosReais();
+  const { p } = calcularProbabilidade(tempSelecionado);
+  desenharPontoSelecionado(tempSelecionado, p);
+}
+// ============================================================
+// CONTROLES INTERATIVOS
+// ============================================================
+function simularTemperatura(temp) {
+  const { z, p } = calcularProbabilidade(temp);
+  const pct = (p * 100).toFixed(2);
+  document.getElementById('valorZ').textContent = z.toFixed(4);
+  document.getElementById('probabilidade').textContent = pct + ' %';
+  document.getElementById('indTemp').textContent = temp + ' °C';
+  document.getElementById('indProb').textContent = pct + ' %';
+  const statusBox = document.getElementById('statusBox');
+  if (p >= 0.5) {
+    statusBox.className = 'status-box status-alerta';
+    statusBox.innerHTML = '<span>●</span> Alerta: Risco de Falha';
+  } else {
+    statusBox.className = 'status-box status-normal';
+    statusBox.innerHTML = '<span>●</span> Operação Normal';
+  }
+  atualizarGrafico(temp);
+}
+
+const tempSlider = document.getElementById('tempSlider');
+const tempInput = document.getElementById('tempInput');
+const tempDisplay = document.getElementById('tempDisplay');
+
+function atualizarControles() {
+  const temp = parseInt(tempInput.value);
+  simularTemperatura(temp);
+}
+
+tempSlider.addEventListener('input', () => {
+  tempInput.value = tempSlider.value;
+  tempDisplay.textContent = tempSlider.value;
+  atualizarControles();
+});
+
+tempInput.addEventListener('input', () => {
+  let val = parseInt(tempInput.value);
+  if (isNaN(val)) val = 75;
+  if (val < 40) val = 40;
+  if (val > 120) val = 120;
+  tempInput.value = val;
+  tempSlider.value = val;
+  tempDisplay.textContent = val;
+  atualizarControles();
+});
+
+document.getElementById('btnRestaurar').addEventListener('click', () => {
+  tempInput.value = '75';
+  tempSlider.value = '75';
+  tempDisplay.textContent = '75';
+  simularTemperatura(75);
+});
+
+// ============================================================
+// INICIALIZAÇÃO
+// ============================================================
+function init() {
+  carregarDados();
+  simularTemperatura(75);
+}
+
+init();
+</script>
+</body>
+</html>
